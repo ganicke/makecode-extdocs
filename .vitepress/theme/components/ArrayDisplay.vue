@@ -1,5 +1,8 @@
 <template>
-  <div class="array-display" ref="container">
+  <div
+    class="array-display"
+    ref="container"
+  >
 
     <div
       v-if="showIndices"
@@ -9,30 +12,59 @@
         v-for="(_, index) in items"
         :key="`idx-${index}`"
         class="array-index"
+        :style="{
+          width: cellWidth,
+          minWidth: cellWidth
+        }"
       >
-        {{ index }}
+        {{
+          descendingIndices
+            ? items.length - 1 - index
+            : index
+        }}
       </div>
     </div>
 
-    <div class="array-row">
+  <div class="array-row">
 
-      <div
-        v-for="(item, index) in items"
-        :key="index"
-        class="array-cell"
+    <div
+      v-for="(item, index) in items"
+      :key="index"
+      class="array-cell"
+      :class="{
+        highlighted: highlightIndices.includes(index)
+      }"
+      :style="{
+        width: cellWidth,
+        minWidth: cellWidth,
+        '--highlight-color':
+          highlightColors[index] || null
+      }"
+    >
+
+      <span
+        :class="{
+          'placeholder-text':
+            item === placeholderValue
+        }"
       >
         {{ item }}
-      </div>
+      </span>
 
     </div>
 
   </div>
+</div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import {
+  ref,
+  onMounted
+} from 'vue'
 
 const props = defineProps({
+
   items: {
     type: Array,
     required: true
@@ -43,20 +75,41 @@ const props = defineProps({
     default: false
   },
 
+  descendingIndices: {
+    type: Boolean,
+    default: false
+  },
+
   cellWidth: {
     type: String,
     default: '3rem'
   },
 
+  highlightIndices: {
+    type: Array,
+    default: () => []
+  },
+
+  highlightColors: {
+    type: Object,
+    default: () => ({})
+  },
+
   scrollToEnd: {
     type: Boolean,
     default: false
-  }
+  },
+
+  placeholderValue: {
+    type: String,
+    default: '0'
+  }  
 })
 
 const container = ref(null)
 
 onMounted(() => {
+
   if (
     props.scrollToEnd &&
     container.value
@@ -64,6 +117,7 @@ onMounted(() => {
     container.value.scrollLeft =
       container.value.scrollWidth
   }
+
 })
 </script>
 
@@ -100,6 +154,7 @@ onMounted(() => {
 }
 
 .array-cell {
+
   width: 3rem;
   min-width: 3rem;
   height: 3rem;
@@ -121,18 +176,67 @@ onMounted(() => {
     0 1px 3px rgba(0, 0, 0, 0.12);
 
   flex: 0 0 auto;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
 }
 
-.array-cell:first-child {
-  border-left: 1px solid var(--vp-c-divider);
+.array-cell.highlighted {
 
-  border-top-left-radius: 6px;
-  border-bottom-left-radius: 6px;
+  border-color:
+    var(--highlight-color,
+    var(--vp-c-brand-1));
+
+  background:
+    color-mix(
+      in srgb,
+      var(--highlight-color,
+      var(--vp-c-brand-1)) 15%,
+      white
+    );
+
+  box-shadow:
+    0 0 0 2px
+      color-mix(
+        in srgb,
+        var(--highlight-color,
+        var(--vp-c-brand-1)) 10%,
+        white
+      ),
+    0 2px 8px rgba(0, 0, 0, 0.15);
+
+  /* transform: translateY(-2px);*/
 }
 
-.array-cell:last-child {
-  border-top-right-radius: 6px;
-  border-bottom-right-radius: 6px;
+.array-cell:hover {
+
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
+.array-cell.highlighted:hover {
+
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 0 0 2px
+      color-mix(
+        in srgb,
+        var(--highlight-color,
+        var(--vp-c-brand-1)) 10%,
+        white
+      ),
+    0 6px 14px rgba(0, 0, 0, 0.22);
+}
+
+.placeholder-text {
+  color: var(--vp-c-text-3);
+  opacity: 0.55;
+  font-weight: 500;
+}
 </style>
