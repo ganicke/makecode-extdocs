@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SVG Object CSS Test</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 2rem;
+    }
+    .svg-container {
+      width: 400px;
+      border: 1px dashed #ccc;
+      padding: 1rem;
+    }
+    object {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="svg-container">
+    <object data="../public/blockassets/cssinclude.svg" type="image/svg+xml" aria-label="Test SVG"></object>
+  </div>
+</body>
+</html>

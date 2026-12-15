@@ -1,4 +1,5 @@
 <template>
+  <div class="microbit-display-wrapper">
   <svg
     class="microbit-display"
     viewBox="0 0 232 244"
@@ -44,6 +45,13 @@
       </template>
     </template>
   </svg>
+  <div
+      v-if="caption"
+      class="display-caption"
+    >
+      {{ caption }}
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -56,6 +64,11 @@ const props = defineProps({
   },
 
   pattern: {
+    type: String,
+    default: ''
+  },
+
+  caption: {
     type: String,
     default: ''
   }
@@ -101,5 +114,19 @@ function ledColor(value) {
   border: 1px solid #999;
   border-radius: 5px;
   background: #111;
+}
+
+.microbit-display-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.display-caption {
+  margin-top: 0.5rem;
+  text-align: center;
+
+  font-size: 0.9rem;
+  color: var(--vp-c-text-2);
 }
 </style>
